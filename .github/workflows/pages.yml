@@ -18,7 +18,7 @@ jobs:
       - run: node build.mjs
       - run: |
           mkdir -p site/blog
-          cp index.html style.css robots.txt sitemap.xml site/
+          cp index.html style.css robots.txt sitemap.xml llms.txt site/
           cp blog/*.html site/blog/
       - uses: actions/upload-pages-artifact@v5
         with:
