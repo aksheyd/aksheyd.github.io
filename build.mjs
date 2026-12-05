@@ -1,5 +1,5 @@
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SITE = "https://aksheyd.github.io";
@@ -137,6 +137,43 @@ ${post.body}
 `;
 }
 
+const OUT = "site";
+const NOTE = /<div class="agent-note" aria-hidden="true">[\s\S]*?<\/div>\n?/;
+
+function noteBlock(text) {
+  const paragraphs = text
+    .trim()
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== "")
+    .map((line) => `<p>${escapeHtml(line.trim())}</p>`);
+  return `<div class="agent-note" aria-hidden="true">\n${paragraphs.join("\n")}\n</div>\n`;
+}
+
+function homepage(html, note) {
+  const stripped = html.replace(NOTE, "");
+  return stripped.replace("<body>\n", `<body>\n${note}`);
+}
+
+function isPage(relPath) {
+  return relPath.endsWith(".html") || relPath.endsWith("/llms.txt");
+}
+
+function pageLoc(relPath) {
+  if (relPath === "index.html") return `${SITE}/`;
+  if (relPath.endsWith(".html")) return `${SITE}/${relPath.slice(0, -".html".length)}`;
+  return `${SITE}/${relPath}`;
+}
+
+function walk(dir, root = dir) {
+  const found = [];
+  for (const name of readdirSync(dir)) {
+    const abs = join(dir, name);
+    if (statSync(abs).isDirectory()) found.push(...walk(abs, root));
+    else found.push(relative(root, abs).split("\\").join("/"));
+  }
+  return found;
+}
+
 const posts = readdirSync("posts")
   .filter((file) => file.endsWith(".md"))
   .map(readPost)
@@ -155,21 +192,42 @@ for (const post of posts) {
 const list = posts
   .map((post) => `<p><a href="blog/${post.slug}.html">${escapeHtml(post.title)}</a> <time datetime="${post.date}">${post.pretty}</time></p>`)
   .join("\n");
-const index = readFileSync("index.html", "utf8");
+const index = readFileSync("index.html", "utf8").replace(NOTE, "");
 const markers = /<!-- posts -->[\s\S]*<!-- \/posts -->/;
 if (!markers.test(index)) {
   throw new Error("index.html: put <!-- posts --> and <!-- /posts --> around the Writings list");
 }
-writeFileSync("index.html", index.replace(markers, `<!-- posts -->\n${list}\n<!-- /posts -->`));
+const sourceIndex = index.replace(markers, `<!-- posts -->\n${list}\n<!-- /posts -->`);
+writeFileSync("index.html", sourceIndex);
 
-const urls = [
-  `  <url>\n    <loc>${SITE}/</loc>\n  </url>`,
-  `  <url>\n    <loc>${SITE}/.well-known/llms.txt</loc>\n  </url>`,
-  ...posts.map((post) => `  <url>\n    <loc>${SITE}/blog/${post.slug}</loc>\n    <lastmod>${post.date}</lastmod>\n  </url>`),
+const note = noteBlock(readFileSync(".well-known/profile.txt", "utf8"));
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+writeFileSync(join(OUT, "index.html"), homepage(sourceIndex, note));
+for (const file of ["style.css", "robots.txt", ".nojekyll"]) {
+  cpSync(file, join(OUT, file));
+}
+cpSync("blog", join(OUT, "blog"), { recursive: true });
+cpSync(".well-known", join(OUT, ".well-known"), { recursive: true });
+
+const lastmod = new Map(posts.map((post) => [`blog/${post.slug}.html`, post.date]));
+const pages = walk(OUT).filter(isPage);
+const ordered = [
+  ...pages.filter((relPath) => relPath === "index.html"),
+  ...pages.filter((relPath) => relPath !== "index.html" && !relPath.startsWith("blog/")).sort(),
+  ...pages
+    .filter((relPath) => relPath.startsWith("blog/"))
+    .sort((a, b) => (lastmod.get(b) || "").localeCompare(lastmod.get(a) || "")),
 ];
-writeFileSync(
-  "sitemap.xml",
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
-);
+const urls = ordered.map((relPath) => {
+  const loc = pageLoc(relPath);
+  const modified = lastmod.get(relPath);
+  return modified
+    ? `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${modified}</lastmod>\n  </url>`
+    : `  <url>\n    <loc>${loc}</loc>\n  </url>`;
+});
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+writeFileSync("sitemap.xml", sitemap);
+writeFileSync(join(OUT, "sitemap.xml"), sitemap);
 
 console.log(`Built ${posts.length} posts.`);
