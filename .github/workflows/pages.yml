@@ -18,9 +18,9 @@ jobs:
       - run: node build.mjs
       - run: |
           mkdir -p site/blog site/.well-known
-          cp index.html style.css robots.txt sitemap.xml llms.txt .nojekyll site/
+          cp index.html style.css robots.txt sitemap.xml .nojekyll site/
           cp blog/*.html site/blog/
-          cp .well-known/profile.txt site/.well-known/profile.txt
+          cp .well-known/llms.txt .well-known/profile.txt site/.well-known/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

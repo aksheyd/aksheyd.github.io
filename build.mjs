@@ -164,6 +164,7 @@ writeFileSync("index.html", index.replace(markers, `<!-- posts -->\n${list}\n<!-
 
 const urls = [
   `  <url>\n    <loc>${SITE}/</loc>\n  </url>`,
+  `  <url>\n    <loc>${SITE}/.well-known/llms.txt</loc>\n  </url>`,
   ...posts.map((post) => `  <url>\n    <loc>${SITE}/blog/${post.slug}</loc>\n    <lastmod>${post.date}</lastmod>\n  </url>`),
 ];
 writeFileSync(
