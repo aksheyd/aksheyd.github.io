@@ -17,10 +17,12 @@ jobs:
       - uses: actions/checkout@v7
       - run: node build.mjs
       - run: |
-          mkdir -p site/blog
-          cp index.html style.css robots.txt sitemap.xml llms.txt site/
+          mkdir -p site/blog site/.well-known
+          cp index.html style.css robots.txt sitemap.xml llms.txt .nojekyll site/
           cp blog/*.html site/blog/
+          cp .well-known/profile.txt site/.well-known/profile.txt
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+          include-hidden-files: "true"
       - uses: actions/deploy-pages@v4

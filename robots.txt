@@ -1,19 +1,39 @@
 User-agent: *
 Allow: /
 
+User-agent: Googlebot
+Allow: /
+Disallow: /llms.txt
+Disallow: /.well-known
+
+User-agent: Bingbot
+Allow: /
+Disallow: /llms.txt
+Disallow: /.well-known
+
 User-agent: GPTBot
+Allow: /llms.txt
+Allow: /.well-known
 Allow: /
 
 User-agent: ClaudeBot
+Allow: /llms.txt
+Allow: /.well-known
 Allow: /
 
 User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
+Allow: /llms.txt
+Allow: /.well-known
 Allow: /
 
 User-agent: CCBot
+Allow: /llms.txt
+Allow: /.well-known
+Allow: /
+
+User-agent: Google-Extended
+Allow: /llms.txt
+Allow: /.well-known
 Allow: /
 
 Sitemap: https://aksheyd.github.io/sitemap.xml
