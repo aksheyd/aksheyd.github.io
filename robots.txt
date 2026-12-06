@@ -1,6 +1,26 @@
 User-agent: *
 Allow: /
 
+User-agent: GPTBot
+Allow: /.well-known
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /.well-known
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /.well-known
+Allow: /
+
+User-agent: CCBot
+Allow: /.well-known
+Allow: /
+
+User-agent: Google-Extended
+Allow: /.well-known
+Allow: /
+
 Sitemap: https://aksheyd.github.io/sitemap.xml
 Sitemap: https://aksheyd.github.io/desfb/sitemap.xml
 Sitemap: https://aksheyd.github.io/fivebyfive/sitemap.xml

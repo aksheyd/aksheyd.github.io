@@ -4,6 +4,9 @@
     <loc>https://aksheyd.github.io/</loc>
   </url>
   <url>
+    <loc>https://aksheyd.github.io/.well-known/llms.txt</loc>
+  </url>
+  <url>
     <loc>https://aksheyd.github.io/blog/soul</loc>
     <lastmod>2026-10-07</lastmod>
   </url>
